@@ -1,6 +1,12 @@
 """
 TOPO-AGENT — Agent Core
 Autonomous reasoning loop with tool dispatch.
+
+The agent operates in a continuous Perception → Reasoning → Action cycle:
+1. Perception: Check memory state to see what's been completed
+2. Reasoning: Decide which tool to execute next
+3. Action: Call the appropriate tool and store results
+4. Repeat until all tasks are complete
 """
 
 import time
@@ -9,6 +15,7 @@ from tools.point_cloud import generate_point_cloud
 from tools.slope import classify_slope
 from tools.boundary import detect_boundaries
 from tools.renderer import render_map
+from tools.stl_exporter import export_stl_model  # 3D terrain model export
 from tools.reporter import generate_report
 
 # ── ANSI colors (no deps) ──────────────────────────────────
@@ -35,6 +42,14 @@ BANNER = f"""
 """
 
 # ── Tool registry ──────────────────────────────────────────
+# Each tool is registered with:
+# - name: Function identifier
+# - key: Memory key to check if tool has been executed
+# - desc: Human-readable description of what the tool does
+# - fn: The actual function to call
+#
+# Tools are executed sequentially in the order listed below.
+# The agent will automatically execute each tool once.
 TOOLS = [
     {
         "name": "generate_point_cloud",
@@ -59,6 +74,12 @@ TOOLS = [
         "key":  "map",
         "desc": "Render DEM + slope + 3-D surface maps",
         "fn":   render_map,
+    },
+    {
+        "name": "export_stl_model",
+        "key":  "stl",
+        "desc": "Export 3D terrain model as STL file",
+        "fn":   export_stl_model,
     },
     {
         "name": "generate_report",
@@ -119,4 +140,4 @@ class TopoAgent:
 
         print(f"{C['cyan']}{'─' * 52}{C['reset']}")
         print(f"  {C['green']}{C['bold']}✔ Agent completed — {step} steps in {total:.2f}s{C['reset']}")
-        print(f"  {C['dim']}output/map.png · output/report.md · output/boundary.geojson{C['reset']}\n")
+        print(f"  {C['dim']}output/map.png · output/report.md · output/boundary.geojson · output/terrain_3d.stl{C['reset']}\n")
