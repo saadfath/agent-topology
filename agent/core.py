@@ -21,6 +21,8 @@ from tools.csv_exporter import export_csv             # Professional CSV export
 from tools.reporter import generate_report
 from tools.ai_boundary import detect_boundaries_ai    # AI-enhanced boundary detection (MCP)
 from tools.ai_reporter import generate_report_ai      # AI-enhanced report generation (MCP)
+from tools.drive_uploader import upload_to_drive      # Google Drive backup (MCP)
+from tools.sheets_logger import log_to_sheets         # Google Sheets logging (MCP)
 
 # ── ANSI colors (no deps) ──────────────────────────────────
 C = {
@@ -114,6 +116,18 @@ TOOLS = [
         "key":  "ai_report",
         "desc": "AI-written professional report (MCP + Gemini)",
         "fn":   generate_report_ai,
+    },
+    {
+        "name": "upload_to_drive",
+        "key":  "drive_upload",
+        "desc": "Backup results to Google Drive (MCP + Google Drive)",
+        "fn":   upload_to_drive,
+    },
+    {
+        "name": "log_to_sheets",
+        "key":  "sheets_log",
+        "desc": "Log analysis history to Google Sheets (MCP + Google Sheets)",
+        "fn":   log_to_sheets,
     },
 ]
 
