@@ -42,7 +42,7 @@ class MCPAIServer:
             # Initialize new Google GenAI client
             self.client = genai.Client(api_key=api_key)
             self.enabled = True
-            print("✅ MCP AI Server initialized with Gemini 2.0 Flash")
+            print("✅ MCP AI Server initialized with Gemini 2.5 Flash")
     
     # ═══════════════════════════════════════════════════════════
     # MCP TOOL 1: Terrain Boundary Risk Assessment
@@ -105,9 +105,9 @@ OUTPUT FORMAT (strict JSON):
 Think like a senior geodetic engineer. Be precise and actionable."""
 
         try:
-            # Call Gemini API with new client
+            # Call Gemini API with stable 1.5 Flash model
             response = self.client.models.generate_content(
-                model='gemini-2.0-flash-exp',
+                model='models/gemini-2.5-flash',
                 contents=prompt
             )
             
@@ -121,11 +121,12 @@ Think like a senior geodetic engineer. Be precise and actionable."""
                 response_text = response_text[3:]
             if response_text.endswith("```"):
                 response_text = response_text[:-3]
-            
+            # Parse AI response
             analysis = json.loads(response_text.strip())
             
-            # Add metadata
-            analysis["ai_model"] = "gemini-2.0-flash-exp"
+            # Add metadata to confirm AI was used
+            analysis["ai_used"] = True
+            analysis["ai_model"] = "gemini-2.5-flash"
             analysis["mcp_version"] = "1.0"
             
             return analysis
@@ -265,16 +266,16 @@ REQUIREMENTS:
 Generate ONLY the Markdown report. No code blocks, no explanations."""
 
         try:
-            # Call Gemini API with new client
+            # Call Gemini API with stable 1.5 Flash model
             response = self.client.models.generate_content(
-                model='gemini-2.0-flash-exp',
+                model='gemini-2.5-flash',
                 contents=prompt
             )
             report = response.text.strip()
             
             # Add AI metadata footer
             report += "\n\n---\n\n"
-            report += "_Rapport généré par TOPO-AGENT avec analyse IA (Gemini 2.0 Flash)_\n"
+            report += "_Rapport généré par TOPO-AGENT avec analyse IA (Gemini 1.5 Flash)_\n"
             report += "_ENSET Challenge 2026 — Système d'Analyse Topographique Autonome_\n"
             
             return report
