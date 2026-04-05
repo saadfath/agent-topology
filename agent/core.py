@@ -19,6 +19,8 @@ from tools.stl_exporter import export_stl_model      # 3D terrain model export (
 from tools.plotly_3d import generate_interactive_3d   # Interactive 3D web visualization
 from tools.csv_exporter import export_csv             # Professional CSV export
 from tools.reporter import generate_report
+from tools.ai_boundary import detect_boundaries_ai    # AI-enhanced boundary detection (MCP)
+from tools.ai_reporter import generate_report_ai      # AI-enhanced report generation (MCP)
 
 # ── ANSI colors (no deps) ──────────────────────────────────
 C = {
@@ -101,6 +103,18 @@ TOOLS = [
         "desc": "Generate Markdown analysis report",
         "fn":   generate_report,
     },
+    {
+        "name": "detect_boundaries_ai",
+        "key":  "ai_boundary",
+        "desc": "AI-enhanced boundary risk assessment (MCP + Gemini)",
+        "fn":   detect_boundaries_ai,
+    },
+    {
+        "name": "generate_report_ai",
+        "key":  "ai_report",
+        "desc": "AI-written professional report (MCP + Gemini)",
+        "fn":   generate_report_ai,
+    },
 ]
 
 
@@ -156,4 +170,4 @@ class TopoAgent:
         print(f"  {C['green']}{C['bold']}✔ Agent completed — {step} steps in {total:.2f}s{C['reset']}")
         print(f"  {C['dim']}output/map.png · output/report.md · output/boundary.geojson{C['reset']}")
         print(f"  {C['dim']}output/terrain_3d.stl · output/terrain_3d_interactive.html{C['reset']}")
-        print(f"  {C['dim']}output/terrain_analysis.csv{C['reset']}\n")
+        print(f"  {C['dim']}output/terrain_analysis.csv · output/report_ai_enhanced.md{C['reset']}\n")
