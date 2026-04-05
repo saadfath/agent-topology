@@ -5,3 +5,7 @@ shapely
 numpy-stl
 plotly
 kaleido
+fastapi
+uvicorn[standard]
+python-multipart
+google-generativeai
