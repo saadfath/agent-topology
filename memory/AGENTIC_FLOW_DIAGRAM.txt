@@ -1,0 +1,260 @@
+═══════════════════════════════════════════════════════════════════════════════
+                    TOPO-AGENT — AGENTIC ARCHITECTURE FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          🧠 THE AGENT BRAIN (core.py)                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    ┌──────────────────────────────────────────────────────────────────┐
+    │                       AUTONOMOUS LOOP                             │
+    │                                                                   │
+    │   while True:                                                     │
+    │       ┌───────────────────────────────────────┐                  │
+    │       │  ① THINK (Reasoning)                  │                  │
+    │       │     • Check memory state              │                  │
+    │       │     • Find next incomplete tool       │                  │
+    │       │     • If all done → break             │                  │
+    │       └───────────────────────────────────────┘                  │
+    │                       ↓                                           │
+    │       ┌───────────────────────────────────────┐                  │
+    │       │  ② ACT (Execution)                    │                  │
+    │       │     • Call tool function dynamically  │                  │
+    │       │     • Pass memory state as input      │                  │
+    │       │     • Tool returns results            │                  │
+    │       └───────────────────────────────────────┘                  │
+    │                       ↓                                           │
+    │       ┌───────────────────────────────────────┐                  │
+    │       │  ③ OBSERVE (Memory Update)            │                  │
+    │       │     • Store results in memory         │                  │
+    │       │     • Mark tool as complete           │                  │
+    │       │     • Next iteration uses this data   │                  │
+    │       └───────────────────────────────────────┘                  │
+    │                       ↓                                           │
+    │                   REPEAT                                          │
+    └───────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        💾 MEMORY SYSTEM (memory.py)                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    State Dictionary (Persistent Across Tools):
+    
+    memory = {
+        "csv_path":   "data/terrain.csv",          # Input
+        "elevation":  {"n_points": 200, ...},      # Tool 1 result
+        "slope":      {"flat_pct": 57.0, ...},     # Tool 2 result
+        "boundary":   {"n_zones": 3, ...},         # Tool 3 result
+        "map":        {"status": "ok", ...},       # Tool 4 result
+        "stl":        {"triangles": 19602, ...},   # Tool 5 result
+        "plotly3d":   {"file_size_kb": 120, ...},  # Tool 6 result
+        "csv":        {"n_points": 200, ...},      # Tool 7 result
+        "report":     {"status": "ok", ...}        # Tool 8 result
+    }
+    
+    Methods:
+    • update(key, value)  → Store result
+    • get(key)            → Retrieve result
+    • has(key)            → Check if executed
+    • dump()              → Export full state
+
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      🛠️  TOOL REGISTRY (Dynamic Dispatch)                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    TOOLS = [
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 1: generate_point_cloud                             │
+        │   key:  "elevation"                                      │
+        │   fn:   function reference                               │
+        │   ✓ Loads CSV or generates synthetic terrain             │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 2: classify_slope                                   │
+        │   key:  "slope"                                          │
+        │   fn:   function reference                               │
+        │   ✓ Reads Tool 1 data, calculates gradients              │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 3: detect_boundaries                                │
+        │   key:  "boundary"                                       │
+        │   fn:   function reference                               │
+        │   ✓ Reads Tool 2 data, extracts danger zones             │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 4: render_map                                       │
+        │   key:  "map"                                            │
+        │   fn:   function reference                               │
+        │   ✓ Reads Tools 1-3, creates 4-panel visualization       │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 5: export_stl_model                                 │
+        │   key:  "stl"                                            │
+        │   fn:   function reference                               │
+        │   ✓ Reads DEM, generates 3D printable mesh               │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 6: generate_interactive_3d                          │
+        │   key:  "plotly3d"                                       │
+        │   fn:   function reference                               │
+        │   ✓ Reads DEM, creates interactive Plotly HTML           │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 7: export_csv                                       │
+        │   key:  "csv"                                            │
+        │   fn:   function reference                               │
+        │   ✓ Reads slopes, exports professional survey data       │
+        └──────────────────────────────────────────────────────────┘
+                                ↓
+        ┌──────────────────────────────────────────────────────────┐
+        │ Tool 8: generate_report                                  │
+        │   key:  "report"                                         │
+        │   fn:   function reference                               │
+        │   ✓ Reads all results, creates topoVertex IA report      │
+        └──────────────────────────────────────────────────────────┘
+    ]
+
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    🔄 EXECUTION TRACE (Real Example)                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Step 0: Initialize
+    memory = {"csv_path": "data/terrain_safe.csv"}
+
+Step 1: THINK → "elevation" not in memory → Execute Tool 1
+        ACT → generate_point_cloud(memory)
+              • Reads CSV file
+              • Saves /tmp/xyz.npy
+              • Returns {"n_points": 200, "z_min": 50.0, ...}
+        OBSERVE → memory["elevation"] = {...}
+
+Step 2: THINK → "elevation" ✓, "slope" missing → Execute Tool 2
+        ACT → classify_slope(memory)
+              • Loads /tmp/xyz.npy
+              • Creates DEM grid
+              • Calculates gradients
+              • Saves /tmp/dem.npy, /tmp/slope.npy
+              • Returns {"flat_pct": 57.0, ...}
+        OBSERVE → memory["slope"] = {...}
+
+Step 3: THINK → "elevation" ✓, "slope" ✓, "boundary" missing → Execute Tool 3
+        ACT → detect_boundaries(memory)
+              • Loads /tmp/slope.npy
+              • Extracts steep zones
+              • Generates GeoJSON
+              • Returns {"n_zones": 3, ...}
+        OBSERVE → memory["boundary"] = {...}
+
+Step 4: THINK → Tools 1-3 complete, "map" missing → Execute Tool 4
+        ACT → render_map(memory)
+              • Loads DEM and slope arrays
+              • Creates 4-panel matplotlib figure
+              • Saves output/map.png
+              • Returns {"status": "ok", ...}
+        OBSERVE → memory["map"] = {...}
+
+Step 5: THINK → Tools 1-4 complete, "stl" missing → Execute Tool 5
+        ACT → export_stl_model(memory)
+              • Loads /tmp/dem.npy
+              • Generates triangular mesh
+              • Calculates surface normals
+              • Writes binary STL
+              • Returns {"triangles": 19602, ...}
+        OBSERVE → memory["stl"] = {...}
+
+Step 6: THINK → Tools 1-5 complete, "plotly3d" missing → Execute Tool 6
+        ACT → generate_interactive_3d(memory)
+              • Loads xyz.npy
+              • Cubic interpolation
+              • Creates Plotly Surface
+              • Saves HTML with Jet colorscale
+              • Returns {"file_size_kb": 120, ...}
+        OBSERVE → memory["plotly3d"] = {...}
+
+Step 7: THINK → Tools 1-6 complete, "csv" missing → Execute Tool 7
+        ACT → export_csv(memory)
+              • Reads xyz.npy and slope.npy
+              • Maps slopes to points
+              • Classifies zones
+              • Exports professional CSV
+              • Returns {"n_points": 200, ...}
+        OBSERVE → memory["csv"] = {...}
+
+Step 8: THINK → Tools 1-7 complete, "report" missing → Execute Tool 8
+        ACT → generate_report(memory)
+              • Reads memory["elevation"]
+              • Reads memory["slope"]
+              • Reads memory["boundary"]
+              • Generates topoVertex IA report
+              • Saves output/report.md
+              • Returns {"status": "ok"}
+        OBSERVE → memory["report"] = {...}
+
+Step 9: THINK → All 8 tools complete → return None
+        LOOP TERMINATES
+        Agent mission complete!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     🎯 KEY AGENTIC FEATURES                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+✅ AUTONOMOUS REASONING
+   • Agent decides what to do next (not hardcoded)
+   • Checks memory state at each iteration
+   • Self-terminating when complete
+
+✅ STATEFUL MEMORY
+   • Tools communicate via shared state
+   • Results persist across iterations
+   • No global variables or side effects
+
+✅ DYNAMIC TOOL DISPATCH
+   • Tools stored as function references in registry
+   • Called dynamically: tool["fn"](memory.state)
+   • Easy to add/remove tools
+
+✅ STANDARD TOOL INTERFACE
+   • Input: memory dict
+   • Output: result dict
+   • Every tool follows same contract
+
+✅ MODULAR ARCHITECTURE
+   • Brain (agent/core.py) → Orchestration
+   • Memory (agent/memory.py) → State
+   • Tools (tools/*.py) → Specialized tasks
+   • Clear separation of concerns
+
+✅ EXTENSIBLE DESIGN
+   • Add new tool: append to TOOLS list
+   • No changes to core agent logic
+   • Automatic integration
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                          🏆 WHY THIS IS AGENTIC AI
+
+    Traditional Script:      ❌ Fixed sequence A→B→C
+    Pipeline:                ❌ Hardcoded stages
+    TOPO-AGENT:             ✅ Autonomous Think→Act→Observe
+
+    Makes decisions         ✅ reason() method checks state
+    Maintains memory        ✅ Persistent state dictionary
+    Calls tools dynamically ✅ Function references, not hardcoded
+    Self-terminates         ✅ Returns None when complete
+    Extensible              ✅ Add tools without modifying core
+
+═══════════════════════════════════════════════════════════════════════════════
