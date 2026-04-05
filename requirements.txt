@@ -3,3 +3,5 @@ scipy
 matplotlib
 shapely
 numpy-stl
+plotly
+kaleido

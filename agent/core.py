@@ -15,8 +15,9 @@ from tools.point_cloud import generate_point_cloud
 from tools.slope import classify_slope
 from tools.boundary import detect_boundaries
 from tools.renderer import render_map
-from tools.stl_exporter import export_stl_model  # 3D terrain model export
-from tools.csv_exporter import export_csv         # Professional CSV export
+from tools.stl_exporter import export_stl_model      # 3D terrain model export (STL)
+from tools.plotly_3d import generate_interactive_3d   # Interactive 3D web visualization
+from tools.csv_exporter import export_csv             # Professional CSV export
 from tools.reporter import generate_report
 
 # ── ANSI colors (no deps) ──────────────────────────────────
@@ -81,6 +82,12 @@ TOOLS = [
         "key":  "stl",
         "desc": "Export 3D terrain model as STL file",
         "fn":   export_stl_model,
+    },
+    {
+        "name": "generate_interactive_3d",
+        "key":  "plotly3d",
+        "desc": "Generate interactive 3D web visualization (Plotly)",
+        "fn":   generate_interactive_3d,
     },
     {
         "name": "export_csv",
@@ -148,4 +155,5 @@ class TopoAgent:
         print(f"{C['cyan']}{'─' * 52}{C['reset']}")
         print(f"  {C['green']}{C['bold']}✔ Agent completed — {step} steps in {total:.2f}s{C['reset']}")
         print(f"  {C['dim']}output/map.png · output/report.md · output/boundary.geojson{C['reset']}")
-        print(f"  {C['dim']}output/terrain_3d.stl · output/terrain_analysis.csv{C['reset']}\n")
+        print(f"  {C['dim']}output/terrain_3d.stl · output/terrain_3d_interactive.html{C['reset']}")
+        print(f"  {C['dim']}output/terrain_analysis.csv{C['reset']}\n")
