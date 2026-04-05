@@ -1,68 +1,25 @@
-# 🗺️ TOPO-AGENT — Agentic Terrain Analysis
+# 📐 TOPO-AGENT — Documentation Complète du Projet
 
-> **Pure AI agent** for autonomous topographic surveying, slope classification, and terrain mapping.  
-> No robot. No hardware. Just the agentic core.
-
----
-
-## Architecture
-
-```
-[User Input: CSV or auto-generate]
-              ↓
-        [AGENT CORE]
-        ┌─────────────────────────────────┐
-        │  memory = {}                    │
-        │  WHILE not DONE:                │
-        │    decision = reason()          │
-        │    result   = tool(memory)      │
-        │    memory  += result            │
-        └─────────────────────────────────┘
-              ↓
-    ┌─────────┴──────────┐
-    ↓       ↓       ↓       ↓       ↓
-[Tool1] [Tool2] [Tool3] [Tool4] [Tool5]
-Point   Slope   Boundary Map     Report
-Cloud   Classify Detect  Render  Generate
-    └─────────┬──────────┘
-              ↓
-        [output/]
-        map.png · report.md · boundary.geojson
-```
-
-## Quick Start
-
-```bash
-pip install -r requirements.txt
-python main.py                        # synthetic terrain
-python main.py --csv data/sample.csv  # from CSV
-```
-
-## Output
-
-| File | Description |
-|------|-------------|
-| `output/map.png` | 4-panel visualization (DEM, slope, hillshade, 3D) |
-| `output/report.md` | Full analysis report in Markdown |
-| `output/boundary.geojson` | Steep-zone polygons (≥ 15°) |
-
-## Tools
-
-| # | Tool | Function |
-|---|------|----------|
-| 1 | **Point Cloud** | Generate synthetic terrain or load CSV |
-| 2 | **Slope Classify** | DEM interpolation + gradient slope map |
-| 3 | **Boundary Detect** | Extract steep zones → GeoJSON polygons |
-| 4 | **Map Render** | 4-panel terrain visualization |
-| 5 | **Report Generate** | Markdown analysis report |
-
-## Tech Stack
-
-- **Python 3.10+** — core runtime
-- **NumPy / SciPy** — numerical computing + interpolation
-- **Matplotlib** — visualization
-- **Shapely** — geometric analysis + GeoJSON
+> **Agent IA Autonome** pour l'analyse topographique, la classification des pentes et la cartographie de terrain.
 
 ---
 
-*TOPO-AGENT — ENSET Challenge 2026*
+## 📑 Table des Matières
+
+1. [Présentation Générale](#1--présentation-générale)
+2. [Architecture du Projet](#2--architecture-du-projet)
+3. [Structure des Fichiers](#3--structure-des-fichiers)
+4. [Module Agent (Cœur IA)](#4--module-agent-cœur-ia)
+5. [Module Tools (Outils de Traitement)](#5--module-tools-outils-de-traitement)
+6. [Données et Sorties](#6--données-et-sorties)
+7. [Guide de Démarrage Rapide](#7--guide-de-démarrage-rapide)
+8. [Stack Technologique](#8--stack-technologique)
+9. [Rapport du Projet topoVertex IA](#9--rapport-du-projet-topovertex-ia)
+
+---
+
+## 1. 🌍 Présentation Générale
+
+**TOPO-AGENT** est un agent d'intelligence artificielle pur (sans matériel robotique ni hardware embarqué) conçu pour effectuer des analyses topographiques autonomes. Il s'agit du **cœur agentique** — la partie logicielle d'IA — qui traite, analyse et génère des livrables à partir de données de terrain (nuages de points X, Y, Z).
+
+Le système fonctionne selon un cycle **Perception → Raisonnement → Action** :
